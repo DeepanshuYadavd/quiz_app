@@ -1,7 +1,27 @@
-import React, { useState } from "react";
-
+import React, { useEffect, useState } from "react";
+import animationData from "../assets/robot.json";
+import Lottie from "lottie-react";
 const Dashboard = () => {
   const [currentIndex, setCurrentIndex] = useState(null);
+  const [score, setScore] = useState(0);
+  const [time, setTime] = useState(0);
+  let timer;
+  useEffect(() => {
+    if (currentIndex !== null) {
+      if (currentIndex > quizData.length - 1) {
+        return;
+      }
+      timer = setTimeout(() => {
+        setTime(time - 1);
+      }, 1000);
+      if (time === 0) {
+        setTime(10);
+        setCurrentIndex(currentIndex + 1);
+      }
+      () => clearTimeout(timer);
+    }
+  }, [time]);
+
   const quizData = [
     {
       question: "Which planet is known as the 'Red Planet'?",
@@ -41,8 +61,41 @@ const Dashboard = () => {
   ];
 
   const handleStartClick = () => {
+    setTime(10);
     setCurrentIndex(0);
   };
+
+  const handleAnswer = (ans) => {
+    if (quizData[currentIndex].answer === ans) {
+      setScore((prev) => prev + 1);
+    }
+    setCurrentIndex((prev) => prev + 1);
+    clearTimeout(timer);
+    setTime(10);
+  };
+
+  if (currentIndex > quizData.length - 1) {
+    return (
+      <>
+        <div className="result-main">
+          <div className="element">
+            <Lottie animationData={animationData} loop={true} />
+          </div>
+          {/*  npm i lottie-react */}
+          <div className="result">
+            <h1>Quiz Finished!!!!!</h1>
+            <h2>
+              Your Score{" "}
+              <span>
+                {score}/{quizData.length}
+              </span>
+            </h2>
+          </div>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <div className="main">
@@ -54,10 +107,16 @@ const Dashboard = () => {
         ) : (
           <>
             <div className="quiz-que">
-              <h1>{quizData[currentIndex].question}</h1>
+              <h1>{time}</h1>
+              <h1>
+                <span>Q.{currentIndex + 1} </span>
+                {quizData[currentIndex].question}
+              </h1>
               <div className="quiz-options">
                 {quizData[currentIndex].options?.map((item) => {
-                  return <button>{item}</button>;
+                  return (
+                    <button onClick={() => handleAnswer(item)}>{item}</button>
+                  );
                 })}
               </div>
             </div>
